@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechDroid App Store</title>
+    <style>
+        /* CSS Variables for theming */
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #388E3C;
+            --background-color: #f4f7f6;
+            --card-background: #ffffff;
+            --text-color: #333333;
+            --light-text-color: #666666;
+            --border-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --header-bg: #2c3e50; /* A darker blue-grey for the header */
+            --header-text: #ffffff;
+            --input-bg: #f9f9f9;
+            --button-bg: #4CAF50;
+            --button-hover-bg: #45a049;
+            --rating-star-color: #ccc;
+            --rating-star-filled: #FFD700; /* Golden */
+            --modal-bg: rgba(0, 0, 0, 0.6);
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            --primary-color: #66BB6A;
+            --secondary-color: #4CAF50;
+            --background-color: #212121;
+            --card-background: #333333;
+            --text-color: #e0e0e0;
+            --light-text-color: #bbbbbb;
+            --border-color: #444444;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --header-bg: #1a1a1a;
+            --header-text: #ffffff;
+            --input-bg: #444444;
+            --button-bg: #66BB6A;
+            --button-hover-bg: #4CAF50;
+            --rating-star-color: #555;
+            --rating-star-filled: #FFD700;
+        }
+
+        /* General Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 15px; /* Added padding for smaller screens */
+        }
+
+        h1, h2, h3 {
+            color: var(--text-color);
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background-color: var(--button-bg);
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s ease;
+            white-space: nowrap; /* Prevent button text wrapping */
+        }
+
+        button:hover {
+            background-color: var(--button-hover-bg);
+        }
+
+        input[type="text"], input[type="search"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            box-sizing: border-box;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        /* Header Section */
+        header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px var(--shadow-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            min-height: 60px; /* Ensure minimum height */
+            transition: background-color 0.3s ease;
+        }
+
+        header .logo-container {
+            display: flex;
+            align-items: center;
+            flex-shrink: 1; /* Allow to shrink */
+            min-width: 0; /* Important for flex items with text overflow */
+            /* Added to ensure logo container doesn't hog too much space unnecessarily */
+            flex-basis: auto; 
+            margin-right: 10px; /* Add some space before buttons start to shrink */
+        }
+
+        header .app-logo {
+            height: 40px; /* Smaller mobile height */
+            width: auto;
+            max-width: 100px; /* Smaller mobile max-width */
+            margin-right: 8px; /* Reduced margin */
+            object-fit: contain;
+            flex-shrink: 0; /* Ensure logo doesn't shrink */
+        }
+
+        header .store-name {
+            font-size: 1.2em; /* Slightly smaller mobile font size */
+            font-weight: bold;
+            color: var(--header-text);
+            white-space: nowrap; /* Prevent wrapping */
+            overflow: hidden; /* Hide overflow */
+            text-overflow: ellipsis; /* Add ellipsis */
+            flex-grow: 1; /* Allow to grow */
+            min-width: 0; /* Allow text to shrink and ellipsis */
+        }
+
+        header .header-buttons {
+            display: flex;
+            gap: 8px; /* Reduced gap */
+            flex-shrink: 1; /* Allow buttons to shrink on mobile */
+            flex-basis: auto; /* Let content dictate initial width */
+        }
+
+        header .header-buttons button {
+            padding: 6px 10px; /* Smaller padding for mobile buttons */
+            font-size: 0.75em; /* Smaller font size for mobile buttons */
+            background-color: var(--secondary-color);
+            color: white;
+            min-width: unset; /* Allow buttons to shrink to fit text */
+        }
+        
+        header .header-buttons button:hover {
+            background-color: var(--primary-color);
+        }
+
+        /* Desktop adjustments for Header */
+        @media (min-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+            header .app-logo {
+                height: 75px; /* Desktop height */
+                max-width: 180px; /* Desktop max-width */
+                margin-right: 15px;
+            }
+            header .store-name {
+                font-size: 2em; /* Desktop font size */
+            }
+            header .header-buttons {
+                gap: 10px;
+                flex-shrink: 0; /* Prevent buttons from shrinking on desktop */
+            }
+            header .header-buttons button {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+
+        /* Search Bar & Category Filter Section */
+        .search-filter-section {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            background-color: var(--card-background);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px var(--shadow-color);
+            flex-wrap: nowrap; /* CRITICAL: Keep on one line */
+        }
+
+        .search-filter-section input,
+        .search-filter-section select {
+            flex: 1; /* Each takes roughly half width */
+            min-width: 0; /* Allow shrinking */
+            padding: 10px 8px; /* Compact padding for mobile */
+            font-size: 0.9em; /* Smaller font for mobile */
+        }
+        
+        /* Desktop adjustments for Search/Filter */
+        @media (min-width: 768px) {
+            .search-filter-section {
+                padding: 20px 15px;
+                margin-bottom: 30px;
+            }
+            .search-filter-section input,
+            .search-filter-section select {
+                padding: 12px;
+                font-size: 1em;
+            }
+        }
+
+
+        /* Featured Game Trailers Slider Section */
+        .game-trailers-section {
+            margin-bottom: 30px;
+            padding: 15px 0;
+            background-color: var(--card-background);
+            box-shadow: 0 2px 8px var(--shadow-color);
+            border-radius: 8px;
+        }
+
+        .game-trailers-section h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 0 10px; /* Padding for text wrapping */
+            word-break: break-word; /* Ensure long words wrap */
+        }
+
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+            padding: 0 15px; /* Padding for the container */
+        }
+
+        .slider-wrapper {
+            display: flex;
+            overflow-x: auto; /* Enable horizontal scrolling */
+            scroll-snap-type: x mandatory; /* Snap to items */
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+            gap: 15px; /* Gap between slider items */
+            padding-bottom: 10px; /* Space for scrollbar */
+        }
+
+        .slider-wrapper::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .slider-wrapper::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 10px;
+        }
+
+        .slider-wrapper::-webkit-scrollbar-track {
+            background-color: var(--border-color);
+            border-radius: 10px;
+        }
+
+
+        .slider-item {
+            flex: 0 0 calc(100vw - 60px); /* Adjust to show more than one item on smaller screens with a peek */
+            scroll-snap-align: start;
+            background-color: var(--background-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px var(--shadow-color);
+            overflow: hidden;
+            text-align: center;
+            padding-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .slider-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px var(--shadow-color);
+        }
+
+        .slider-item .game-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin: 15px auto 10px auto;
+            border-radius: 15px;
+            background-color: var(--card-background);
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+
+        .slider-item .game-title {
+            font-weight: bold;
+            margin: 0 10px 10px 10px;
+            color: var(--text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* Removed slider-nav styles as buttons are removed */
+
+        /* Desktop adjustments for Slider */
+        @media (min-width: 768px) {
+            .slider-item {
+                flex: 0 0 calc(33.333% - 20px); /* 3 items per row, accounting for gap */
+                max-width: 300px; /* Optional: limit card width on very large screens */
+            }
+            .slider-wrapper {
+                justify-content: center; /* Center items if less than full row */
+                gap: 20px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .slider-item {
+                flex: 0 0 calc(25% - 20px); /* 4 items per row */
+            }
+        }
+
+
+        /* App List Section */
+        .app-list-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: var(--card-background);
+            box-shadow: 0 2px 8px var(--shadow-color);
+            border-radius: 8px;
+        }
+        
+        /* Ensure app-list makes its children stack vertically */
+        #app-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px; /* Add gap between list items */
+        }
+
+        .app-item {
+            display: flex;
+            align-items: center;
+            padding: 10px; /* Slightly reduced padding for mobile list items */
+            background-color: var(--background-color);
+            border-radius: 8px;
+            box-shadow: 0 1px 4px var(--shadow-color);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%; /* Ensure each app item takes full width */
+            flex-wrap: nowrap; /* Prevent internal wrapping of app-item itself */
+        }
+
+        .app-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .app-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px var(--shadow-color);
+        }
+
+        .app-item .app-logo {
+            width: 50px; /* Smaller logo for mobile list */
+            height: 50px;
+            object-fit: cover;
+            border-radius: 10px; /* Slightly smaller radius */
+            margin-right: 12px; /* Slightly reduced margin */
+            flex-shrink: 0;
+        }
+
+        .app-item .app-info {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0; /* Allow text to truncate */
+            text-align: left;
+        }
+
+        .app-item .app-title {
+            font-weight: bold;
+            font-size: 1em; /* Adjusted font size */
+            margin: 0 0 3px 0; /* Reduced margin */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-color);
+        }
+
+        .app-item .app-subtitle {
+            font-size: 0.8em; /* Adjusted font size */
+            color: var(--light-text-color);
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-item .app-rating {
+            font-size: 0.8em; /* Adjusted font size */
+            color: var(--light-text-color);
+            margin-top: 4px; /* Reduced margin */
+            display: flex;
+            align-items: center;
+        }
+
+        .app-item .app-rating .stars {
+            color: var(--rating-star-filled); /* Golden color for stars */
+            margin-right: 5px;
+        }
+
+        .app-item .download-button {
+            flex-shrink: 0;
+            margin-left: 10px; /* Reduced margin */
+            padding: 6px 10px; /* Smaller padding for mobile download button */
+            font-size: 0.8em; /* Smaller font size for mobile download button */
+        }
+
+        /* Desktop adjustments for App List */
+        @media (min-width: 768px) {
+            .app-item {
+                padding: 15px;
+            }
+            .app-item .app-logo {
+                width: 70px;
+                height: 70px;
+                border-radius: 12px;
+                margin-right: 15px;
+            }
+            .app-item .app-title {
+                font-size: 1.2em;
+                margin-bottom: 5px;
+            }
+            .app-item .app-subtitle {
+                font-size: 1em;
+            }
+            .app-item .app-rating {
+                font-size: 0.85em;
+                margin-top: 5px;
+            }
+            .app-item .download-button {
+                padding: 10px 18px;
+                font-size: 0.9em;
+                margin-left: 15px;
+            }
+        }
+
+        /* Modal Styles (General) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--card-background);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh; /* Limit height for mobile */
+            overflow-y: auto; /* Enable scrolling within modal */
+            position: relative;
+            transition: transform 0.3s ease;
+            transform: translateY(20px);
+        }
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--light-text-color);
+            padding: 5px;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            color: var(--text-color);
+        }
+
+        /* App Details Modal Specifics */
+        .app-detail-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap; /* Allow wrapping on small screens */
+            gap: 15px;
+        }
+
+        .app-detail-header img {
+            width: 90px;
+            height: 90px;
+            border-radius: 18px;
+            object-fit: cover;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px var(--shadow-color);
+        }
+
+        .app-detail-header .text-info {
+            flex-grow: 1;
+            min-width: 0; /* Allow text to truncate */
+        }
+
+        .app-detail-header h3 {
+            margin: 0;
+            font-size: 1.6em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-detail-header p {
+            margin: 5px 0 0 0;
+            font-size: 1.1em;
+            color: var(--light-text-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-detail-description, .app-detail-permissions {
+            margin-bottom: 20px;
+        }
+
+        .app-detail-permissions ul {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .app-detail-permissions li {
+            background-color: var(--background-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: var(--light-text-color);
+        }
+
+        .app-detail-video .video-container {
+            margin-bottom: 20px;
+            width: 90%; /* Smaller on mobile */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .app-detail-screenshots {
+            margin-bottom: 20px;
+        }
+
+        .screenshots-scroll-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 10px; /* Space for scrollbar */
+            -webkit-overflow-scrolling: touch;
+        }
+        .screenshots-scroll-container img {
+            width: 200px; /* Fixed width for screenshots */
+            height: auto;
+            border-radius: 8px;
+            object-fit: contain;
+            box-shadow: 0 1px 3px var(--shadow-color);
+            flex-shrink: 0;
+        }
+        .screenshots-scroll-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        .screenshots-scroll-container::-webkit-scrollbar-thumb {
+            background-color: var(--primary-color);
+            border-radius: 10px;
+        }
+        .screenshots-scroll-container::-webkit-scrollbar-track {
+            background-color: var(--border-color);
+            border-radius: 10px;
+        }
+
+        .rating-section {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .current-avg-rating {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: var(--light-text-color);
+        }
+        .current-avg-rating .stars {
+            color: var(--rating-star-filled);
+            font-size: 1.2em;
+        }
+
+        .star-rating {
+            display: inline-block;
+            margin-bottom: 10px;
+            font-size: 2em; /* Larger stars */
+            direction: rtl; /* For right-to-left star selection */
+        }
+        .star-rating input[type="radio"] {
+            display: none;
+        }
+        .star-rating label {
+            color: var(--rating-star-color);
+            cursor: pointer;
+            padding: 0 2px;
+            transition: color 0.2s ease;
+        }
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input[type="radio"]:checked ~ label {
+            color: var(--rating-star-filled);
+        }
+
+        .submit-rating-button {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .rating-message {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .app-detail-download-button {
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        /* Desktop adjustments for App Details Modal */
+        @media (min-width: 768px) {
+            .app-detail-header h3 {
+                font-size: 2em;
+            }
+            .app-detail-header p {
+                font-size: 1.2em;
+            }
+            .app-detail-video .video-container {
+                width: 100%;
+            }
+        }
+
+
+        /* UPI Donation Modal Specifics */
+        .upi-donation-modal-content {
+            text-align: center;
+        }
+        .upi-donation-modal-content h3 {
+            margin-top: 0;
+        }
+        .upi-qr-code {
+            max-width: 250px;
+            height: auto;
+            margin: 20px auto;
+            display: block;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            box-shadow: 0 2px 5px var(--shadow-color);
+        }
+        .upi-id-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap; /* Allow wrapping for long UPI ID on mobile */
+        }
+        .upi-id-display span {
+            word-break: break-all; /* Break long UPI ID */
+        }
+        .copy-upi-button {
+            background-color: #007bff;
+            width: auto;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+        .copy-upi-button:hover {
+            background-color: #0056b3;
+        }
+        .upi-message {
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Firebase SDKs - CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <header>
+        <div class="logo-container">
+            <img id="header-logo" src="https://via.placeholder.com/120x50?text=TechDroid+Logo" alt="TechDroid Logo" class="app-logo">
+            <h1 id="header-store-name" class="store-name">TechDroid App Store</h1>
+        </div>
+        <div class="header-buttons">
+            <button id="toggle-theme-button">Toggle Theme</button>
+            <button id="donate-button">Donate</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Search Bar & Category Filter Section -->
+        <section class="search-filter-section">
+            <input type="search" id="search-input" placeholder="Search apps...">
+            <select id="category-filter">
+                <option value="All">All Categories</option>
+                <option value="App">Apps</option>
+                <option value="Game">Games</option>
+            </select>
+        </section>
+
+        <!-- Featured Game Trailers Slider Section -->
+        <section class="game-trailers-section">
+            <h2>Featured Game Trailers</h2>
+            <div class="slider-container">
+                <!-- Removed left/right navigation buttons as requested -->
+                <div class="slider-wrapper" id="game-trailer-slider">
+                    <!-- Game trailer items will be loaded here by JS -->
+                    <p style="text-align: center; width: 100%; color: var(--light-text-color);">Loading game trailers...</p>
+                </div>
+                <!-- Removed left/right navigation buttons as requested -->
+            </div>
+        </section>
+
+        <!-- App List (List View Only) Section -->
+        <section class="app-list-section">
+            <h2>All Apps & Games</h2>
+            <div id="app-list">
+                <!-- App and Game items will be loaded here by JS -->
+                <p style="text-align: center; color: var(--light-text-color);">Loading apps and games...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- App Details Modal -->
+    <div id="app-details-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <div class="app-detail-header">
+                <img id="detail-app-logo" src="" alt="App Logo">
+                <div class="text-info">
+                    <h3 id="detail-app-title"></h3>
+                    <p id="detail-app-subtitle"></p>
+                </div>
+            </div>
+            <p class="app-detail-description" id="detail-app-description"></p>
+
+            <div class="app-detail-permissions">
+                <h4>Permissions:</h4>
+                <ul id="detail-app-permissions-list">
+                    <!-- Permissions will be listed here -->
+                </ul>
+            </div>
+
+            <div class="app-detail-video" id="detail-app-video-container" style="display: none;">
+                <h4>Trailer:</h4>
+                <div class="video-container">
+                    <iframe id="detail-app-youtube-trailer" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="app-detail-screenshots" id="detail-app-screenshots-container" style="display: none;">
+                <h4>Screenshots:</h4>
+                <div class="screenshots-scroll-container" id="detail-app-screenshots-list">
+                    <!-- Screenshots will be loaded here -->
+                </div>
+            </div>
+
+            <div class="rating-section">
+                <h4>Rate this App:</h4>
+                <p class="current-avg-rating">Average Rating: <span id="detail-avg-rating">0.0</span> (<span id="detail-rating-count">0</span> ratings)</p>
+                <div class="star-rating">
+                    <input type="radio" id="star5" name="rating" value="5" /><label for="star5" title="5 stars">&#9733;</label>
+                    <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars">&#9733;</label>
+                    <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars">&#9733;</label>
+                    <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars">&#9733;</label>
+                    <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star">&#9733;</label>
+                </div>
+                <button class="submit-rating-button" id="submit-rating-button">Submit Rating</button>
+                <div id="rating-message" class="rating-message"></div>
+            </div>
+
+            <button class="app-detail-download-button" id="detail-download-button">Download</button>
+        </div>
+    </div>
+
+    <!-- UPI Donation Modal -->
+    <div id="upi-donation-modal" class="modal-overlay">
+        <div class="modal-content upi-donation-modal-content">
+            <button class="modal-close">&times;</button>
+            <h3>Support TechDroid!</h3>
+            <p>Scan the QR code or use the UPI ID below to donate.</p>
+            <img id="upi-qr-code-img" src="" alt="UPI QR Code" class="upi-qr-code" style="display: none;">
+            <div id="upi-id-display-container" style="display: none;">
+                <p class="upi-id-display">
+                    UPI ID: <span id="upi-id-text"></span>
+                    <button id="copy-upi-id-button" class="copy-upi-button">Copy ID</button>
+                </p>
+            </div>
+            <p id="upi-message" class="upi-message"></p>
+            <p style="font-size: 0.9em; color: var(--light-text-color);">Your contributions help us grow!</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Firebase
+        const firebaseConfig = {
+  apiKey: "AIzaSyCcVE8D2tLyvPHrS8BDEutwxRcPMkgHmvQ",
+  authDomain: "wywyueus.firebaseapp.com",
+  databaseURL: "https://wywyueus-default-rtdb.firebaseio.com",
+  projectId: "wywyueus",
+  storageBucket: "wywyueus.firebasestorage.app",
+  messagingSenderId: "227939705441",
+  appId: "1:227939705441:web:332bcf82cfe0dd98558020"
+};
+
+        firebase.initializeApp(firebaseConfig);
+
+        const database = firebase.database();
+        const appsRef = database.ref('apps');
+        const storeSettingsRef = database.ref('storeSettings');
+        const upiSettingsRef = database.ref('upiSettings');
+
+        // DOM Elements
+        const headerLogo = document.getElementById('header-logo');
+        const headerStoreName = document.getElementById('header-store-name');
+        const toggleThemeButton = document.getElementById('toggle-theme-button');
+        const donateButton = document.getElementById('donate-button');
+        const searchInput = document.getElementById('search-input');
+        const categoryFilter = document.getElementById('category-filter');
+        const gameTrailerSlider = document.getElementById('game-trailer-slider');
+        // Removed sliderLeftNav and sliderRightNav as they are no longer in HTML
+        const appListDiv = document.getElementById('app-list');
+
+        // Modals
+        const appDetailsModal = document.getElementById('app-details-modal');
+        const upiDonationModal = document.getElementById('upi-donation-modal');
+        const modalCloseButtons = document.querySelectorAll('.modal-close');
+
+        // App Details Modal Elements
+        const detailAppLogo = document.getElementById('detail-app-logo');
+        const detailAppTitle = document.getElementById('detail-app-title');
+        const detailAppSubtitle = document.getElementById('detail-app-subtitle');
+        const detailAppDescription = document.getElementById('detail-app-description');
+        const detailAppPermissionsList = document.getElementById('detail-app-permissions-list');
+        const detailAppVideoContainer = document.getElementById('detail-app-video-container');
+        const detailAppYoutubeTrailer = document.getElementById('detail-app-youtube-trailer');
+        const detailAppScreenshotsContainer = document.getElementById('detail-app-screenshots-container');
+        const detailAppScreenshotsList = document.getElementById('detail-app-screenshots-list');
+        const detailAvgRating = document.getElementById('detail-avg-rating');
+        const detailRatingCount = document.getElementById('detail-rating-count');
+        const starRatingInputs = document.querySelectorAll('.star-rating input');
+        const submitRatingButton = document.getElementById('submit-rating-button');
+        const ratingMessage = document.getElementById('rating-message');
+        const detailDownloadButton = document.getElementById('detail-download-button');
+
+        // UPI Donation Modal Elements
+        const upiQrCodeImg = document.getElementById('upi-qr-code-img');
+        const upiIdDisplayTextContainer = document.getElementById('upi-id-display-container');
+        const upiIdText = document.getElementById('upi-id-text');
+        const copyUpiIdButton = document.getElementById('copy-upi-id-button');
+        const upiMessage = document.getElementById('upi-message');
+
+        let allApps = {}; // Store all apps fetched from Firebase
+
+        // Variables for automatic slider
+        let sliderAutoPlayInterval;
+        const SLIDE_INTERVAL_TIME = 2000; // 2 seconds as requested
+
+        // --- Utility Functions ---
+        function setAppRatingStars(avgRating, totalRatings, starContainerElement) {
+            const fullStars = Math.floor(avgRating);
+            const halfStar = avgRating - fullStars >= 0.5;
+            let starsHtml = '';
+            for (let i = 0; i < 5; i++) {
+                if (i < fullStars) {
+                    starsHtml += '&#9733;'; // Full star
+                } else if (i === fullStars && halfStar) {
+                    starsHtml += '&#9733;'; // Using full star for half as common practice, or could use a half-star icon
+                } else {
+                    starsHtml += '&#9734;'; // Empty star
+                }
+            }
+            starContainerElement.innerHTML = starsHtml;
+        }
+
+        function getYouTubeEmbedUrl(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = url.match(regExp);
+            return match ? `https://www.youtube.com/embed/${match[1]}?rel=0` : null;
+        }
+
+        function showMessage(element, message, type = 'info') {
+            element.textContent = message;
+            element.className = `rating-message ${type}`;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        // --- Theming ---
+        function applyTheme(theme) {
+            document.body.className = theme === 'dark' ? 'dark-mode' : '';
+            localStorage.setItem('theme', theme);
+        }
+
+        toggleThemeButton.addEventListener('click', () => {
+            const currentTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+        });
+
+        // Apply theme on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(savedTheme);
+        });
+
+        // --- Header (Store Settings) ---
+        storeSettingsRef.on('value', (snapshot) => {
+            const settings = snapshot.val();
+            if (settings) {
+                headerStoreName.textContent = settings.storeName || 'TechDroid App Store';
+                headerLogo.src = settings.storeLogoUrl || 'https://via.placeholder.com/120x50?text=TechDroid+Logo';
+            }
+        });
+
+        // --- Automatic Slider Functions ---
+        let currentSlideIndex = 0; // Track current slide index
+
+        function slideNext() {
+            const children = gameTrailerSlider.children;
+            const totalSlides = children.length;
+
+            if (totalSlides <= 1) { // No need to slide if 0 or 1 item
+                stopSliderAutoPlay();
+                return;
+            }
+
+            currentSlideIndex++;
+            if (currentSlideIndex >= totalSlides) {
+                currentSlideIndex = 0; // Loop back to the first slide
+            }
+
+            // Calculate the scroll position for the currentSlideIndex
+            const firstItem = children[0];
+            if (!firstItem) { // Should not happen if totalSlides > 0
+                stopSliderAutoPlay();
+                return;
+            }
+
+            const itemWidth = firstItem.offsetWidth; // This includes padding and border
+            const gap = 15; // As defined in CSS .slider-wrapper gap
+
+            // Calculate target scroll position.
+            const targetScroll = currentSlideIndex * (itemWidth + gap);
+
+            gameTrailerSlider.scrollTo({
+                left: targetScroll,
+                behavior: 'smooth'
+            });
+        }
+
+        function startSliderAutoPlay() {
+            stopSliderAutoPlay(); // Clear any existing interval before starting a new one
+            currentSlideIndex = 0; // Reset index to start from the first slide
+
+            // Only start if there are multiple items to slide
+            if (gameTrailerSlider.children.length > 1) { 
+                // Ensure initial scroll is to the first item
+                gameTrailerSlider.scrollTo({
+                    left: 0,
+                    behavior: 'auto' // Use 'auto' for instant jump to start
+                });
+                sliderAutoPlayInterval = setInterval(slideNext, SLIDE_INTERVAL_TIME);
+            }
+        }
+
+        function stopSliderAutoPlay() {
+            if (sliderAutoPlayInterval) {
+                clearInterval(sliderAutoPlayInterval);
+                sliderAutoPlayInterval = null;
+            }
+        }
+
+        // --- App Display Logic ---
+        function renderApps(appsToDisplay) {
+            // Render Game Trailers Slider
+            gameTrailerSlider.innerHTML = ''; // Clear existing content
+            stopSliderAutoPlay(); // Stop autoplay before re-rendering or changing slider content
+
+            let gameAppsForSlider = appsToDisplay
+                .filter(app => app.category === 'Game' && app.youtubeVideoLink)
+                .sort((a, b) => b.id.localeCompare(a.id)) // Sort by Firebase push key (id) in descending order for most recent
+                .slice(0, 5); // Take only the top 5 recent games
+
+            if (gameAppsForSlider.length > 0) {
+                gameAppsForSlider.forEach(app => {
+                    const embedUrl = getYouTubeEmbedUrl(app.youtubeVideoLink);
+                    if (embedUrl) {
+                        const sliderItem = document.createElement('div');
+                        sliderItem.className = 'slider-item';
+                        sliderItem.dataset.id = app.id;
+                        sliderItem.innerHTML = `
+                            <img src="${app.logo}" alt="${app.title} Logo" class="game-logo">
+                            <h3 class="game-title">${app.title}</h3>
+                            <div class="video-container">
+                                <iframe src="${embedUrl}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        `;
+                        gameTrailerSlider.appendChild(sliderItem);
+                        sliderItem.addEventListener('click', () => { 
+                            // When clicking on a slider item, open its details modal
+                            openAppDetailsModal(app.id);
+                        });
+                    }
+                });
+                startSliderAutoPlay(); // Start autoplay if there are games for the slider
+            } else {
+                gameTrailerSlider.innerHTML = '<p style="text-align: center; width: 100%; color: var(--light-text-color);">No game trailers available.</p>';
+                // Autoplay is already stopped by stopSliderAutoPlay() above if no games or only one game.
+            }
+
+            // Render App List (List View - all apps and games)
+            appListDiv.innerHTML = '';
+            if (appsToDisplay.length > 0) {
+                appsToDisplay.forEach(app => {
+                    const appItem = document.createElement('div');
+                    appItem.className = 'app-item';
+                    appItem.dataset.id = app.id;
+                    const avgRating = app.averageRating ? app.averageRating.toFixed(1) : '0.0';
+                    const ratingCount = app.ratingCount || 0;
+                    
+                    let starsHtml = '';
+                    const fullStars = Math.floor(avgRating);
+                    for (let i = 0; i < 5; i++) {
+                        starsHtml += (i < fullStars) ? '&#9733;' : '&#9734;'; // Fill or empty star
+                    }
+
+                    appItem.innerHTML = `
+                        <img src="${app.logo}" alt="${app.title} Logo" class="app-logo">
+                        <div class="app-info">
+                            <h3 class="app-title">${app.title}</h3>
+                            <p class="app-subtitle">${app.subtitle || 'No subtitle'}</p>
+                            <div class="app-rating">
+                                <span class="stars">${starsHtml}</span> ${avgRating} (${ratingCount})
+                            </div>
+                        </div>
+                        <button class="download-button" data-download-link="${app.downloadLink}">Download</button>
+                    `;
+                    appListDiv.appendChild(appItem);
+
+                    appItem.querySelector('.download-button').addEventListener('click', (e) => {
+                        e.stopPropagation(); // Prevent opening modal when clicking download
+                        const link = e.target.dataset.downloadLink;
+                        if (link) window.open(link, '_blank');
+                    });
+                    appItem.addEventListener('click', () => openAppDetailsModal(app.id));
+                });
+            } else {
+                appListDiv.innerHTML = '<p style="text-align: center; color: var(--light-text-color);">No apps or games found.</p>';
+            }
+        }
+
+        // --- Filtering and Searching ---
+        function filterAndSearchApps() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedCategory = categoryFilter.value;
+
+            let filteredApps = Object.values(allApps).filter(app => {
+                const matchesSearch = app.title.toLowerCase().includes(searchTerm) ||
+                                      (app.subtitle && app.subtitle.toLowerCase().includes(searchTerm)) ||
+                                      app.description.toLowerCase().includes(searchTerm);
+                // This ensures all apps/games are included when 'All' is selected
+                const matchesCategory = selectedCategory === 'All' || app.category === selectedCategory;
+                return matchesSearch && matchesCategory;
+            });
+            renderApps(filteredApps);
+        }
+
+        searchInput.addEventListener('input', filterAndSearchApps);
+        categoryFilter.addEventListener('change', filterAndSearchApps);
+
+        // --- Firebase Realtime Database Listener for Apps ---
+        appsRef.on('value', (snapshot) => {
+            const appsData = snapshot.val();
+            allApps = appsData || {};
+            filterAndSearchApps(); // Re-render with new data
+        });
+
+        // Removed sliderLeftNav and sliderRightNav event listeners as buttons are removed from HTML
+
+        // --- Modals General ---
+        function openModal(modalElement) {
+            modalElement.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent body scrolling
+            stopSliderAutoPlay(); // Stop autoplay when any modal opens
+        }
+
+        function closeModal(modalElement) {
+            modalElement.classList.remove('active');
+            document.body.style.overflow = ''; // Restore body scrolling
+            if (modalElement.id === 'app-details-modal') {
+                detailAppYoutubeTrailer.src = ''; // Stop video playback
+            }
+            startSliderAutoPlay(); // Restart autoplay when a modal closes
+        }
+
+        modalCloseButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                closeModal(e.target.closest('.modal-overlay'));
+            });
+        });
+
+        // Close modal when clicking outside content
+        appDetailsModal.addEventListener('click', (e) => {
+            if (e.target === appDetailsModal) closeModal(appDetailsModal);
+        });
+        upiDonationModal.addEventListener('click', (e) => {
+            if (e.target === upiDonationModal) closeModal(upiDonationModal);
+        });
+
+        // --- App Details Modal ---
+        let currentAppId = null;
+
+        async function openAppDetailsModal(appId) {
+            currentAppId = appId;
+            const app = allApps[appId];
+            if (!app) {
+                console.error("App not found for ID:", appId);
+                return;
+            }
+
+            detailAppLogo.src = app.logo;
+            detailAppLogo.alt = `${app.title} Logo`;
+            detailAppTitle.textContent = app.title;
+            detailAppSubtitle.textContent = app.subtitle || '';
+            detailAppDescription.textContent = app.description;
+            detailDownloadButton.dataset.downloadLink = app.downloadLink;
+
+            // Permissions
+            detailAppPermissionsList.innerHTML = '';
+            if (app.permissions) {
+                app.permissions.split(',').map(p => p.trim()).filter(p => p).forEach(permission => {
+                    const li = document.createElement('li');
+                    li.textContent = permission;
+                    detailAppPermissionsList.appendChild(li);
+                });
+            } else {
+                detailAppPermissionsList.innerHTML = '<li>No specific permissions listed.</li>';
+            }
+
+            // YouTube Trailer
+            const embedUrl = getYouTubeEmbedUrl(app.youtubeVideoLink);
+            if (embedUrl) {
+                detailAppYoutubeTrailer.src = embedUrl;
+                detailAppVideoContainer.style.display = 'block';
+            } else {
+                detailAppYoutubeTrailer.src = '';
+                detailAppVideoContainer.style.display = 'none';
+            }
+
+            // Screenshots
+            detailAppScreenshotsList.innerHTML = '';
+            if (app.screenshots) {
+                const screenshotUrls = app.screenshots.split(',').map(s => s.trim()).filter(s => s);
+                if (screenshotUrls.length > 0) {
+                    screenshotUrls.forEach(url => {
+                        const img = document.createElement('img');
+                        img.src = url;
+                        img.alt = `Screenshot for ${app.title}`;
+                        detailAppScreenshotsList.appendChild(img);
+                    });
+                    detailAppScreenshotsContainer.style.display = 'block';
+                } else {
+                    detailAppScreenshotsContainer.style.display = 'none';
+                }
+            } else {
+                detailAppScreenshotsContainer.style.display = 'none';
+            }
+
+            // Rating System
+            updateRatingDisplay(app.averageRating, app.ratingCount);
+            // Clear any previously selected stars
+            starRatingInputs.forEach(input => input.checked = false);
+            ratingMessage.style.display = 'none';
+
+            openModal(appDetailsModal);
+        }
+
+        detailDownloadButton.addEventListener('click', (e) => {
+            const link = e.target.dataset.downloadLink;
+            if (link) window.open(link, '_blank');
+        });
+
+        // Update rating display function
+        function updateRatingDisplay(avg, count) {
+            const avgRating = avg ? avg.toFixed(1) : '0.0';
+            const ratingCount = count || 0;
+            detailAvgRating.textContent = avgRating;
+            detailRatingCount.textContent = ratingCount;
+
+            const starsDisplayElement = document.querySelector('.current-avg-rating .stars');
+            if (starsDisplayElement) {
+                setAppRatingStars(avgRating, ratingCount, starsDisplayElement);
+            }
+        }
+
+
+        // Submit Rating
+        submitRatingButton.addEventListener('click', async () => {
+            if (!currentAppId) return;
+
+            const selectedStar = document.querySelector('.star-rating input[name="rating"]:checked');
+            if (!selectedStar) {
+                showMessage(ratingMessage, 'Please select a star rating.', 'error');
+                return;
+            }
+
+            const ratingValue = parseInt(selectedStar.value);
+            const appRef = appsRef.child(currentAppId);
+
+            try {
+                const snapshot = await appRef.once('value');
+                const appData = snapshot.val();
+
+                let currentAverageRating = appData.averageRating || 0;
+                let currentRatingCount = appData.ratingCount || 0;
+
+                const newTotalRating = (currentAverageRating * currentRatingCount) + ratingValue;
+                const newRatingCount = currentRatingCount + 1;
+                const newAverageRating = newTotalRating / newRatingCount;
+
+                await appRef.update({
+                    averageRating: newAverageRating,
+                    ratingCount: newRatingCount
+                });
+
+                updateRatingDisplay(newAverageRating, newRatingCount); // Update UI
+                showMessage(ratingMessage, 'Thanks for your rating!', 'success');
+                starRatingInputs.forEach(input => input.checked = false); // Clear selected stars
+            } catch (error) {
+                console.error("Error submitting rating:", error);
+                showMessage(ratingMessage, `Failed to submit rating: ${error.message}`, 'error');
+            }
+        });
+
+
+        // --- UPI Donation Modal ---
+        donateButton.addEventListener('click', () => {
+            openModal(upiDonationModal);
+        });
+
+        upiSettingsRef.on('value', (snapshot) => {
+            const settings = snapshot.val();
+            if (settings) {
+                if (settings.barcodeImageUrl) {
+                    upiQrCodeImg.src = settings.barcodeImageUrl;
+                    upiQrCodeImg.style.display = 'block';
+                } else {
+                    upiQrCodeImg.style.display = 'none';
+                }
+
+                if (settings.upiId) {
+                    upiIdText.textContent = settings.upiId;
+                    upiIdDisplayTextContainer.style.display = 'flex';
+                } else {
+                    upiIdDisplayTextContainer.style.display = 'none';
+                }
+
+                if (!settings.barcodeImageUrl && !settings.upiId) {
+                    upiMessage.textContent = 'Donation details not yet set up by admin.';
+                    upiMessage.className = 'upi-message info';
+                } else {
+                    upiMessage.textContent = '';
+                }
+
+            } else {
+                upiQrCodeImg.style.display = 'none';
+                upiIdDisplayTextContainer.style.display = 'none';
+                upiMessage.textContent = 'Donation details not yet set up by admin.';
+                upiMessage.className = 'upi-message info';
+            }
+        });
+
+        copyUpiIdButton.addEventListener('click', async () => {
+            const upiId = upiIdText.textContent;
+            if (upiId) {
+                try {
+                    await navigator.clipboard.writeText(upiId);
+                    showMessage(upiMessage, 'UPI ID copied to clipboard!', 'success');
+                } catch (err) {
+                    console.error('Failed to copy UPI ID:', err);
+                    // Fallback for older browsers
+                    const textarea = document.createElement('textarea');
+                    textarea.value = upiId;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        showMessage(upiMessage, 'UPI ID copied to clipboard (fallback)!', 'success');
+                    } catch (fallbackErr) {
+                        console.error('Fallback: Failed to copy UPI ID:', fallbackErr);
+                        showMessage(upiMessage, 'Failed to copy UPI ID. Please copy manually.', 'error');
+                    }
+                    document.body.removeChild(textarea);
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
